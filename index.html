@@ -114,6 +114,247 @@ h1{font-size:clamp(23px,4vw,34px);line-height:1.15;letter-spacing:.01em;margin:0
 .gameApp[hidden],.landing[hidden]{display:none}
 .home-button{border:1px solid #34517f;border-radius:999px;background:#253f70;padding:8px 12px;font-weight:750}
 .home-button:hover{background:#31517f}
+.gameApp{
+  width:100%;
+  max-width:none;
+  min-height:100vh;
+  margin:0;
+  padding:18px 52px 28px;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 8% 82%,#75d9ba 0 5%,transparent 5.3%),
+    radial-gradient(circle at 92% 82%,#75c8e2 0 7%,transparent 7.3%),
+    linear-gradient(180deg,#2477ba 0,#0c477e 58%,#68b47a 58%,#3a8b66 100%);
+  position:relative;
+  isolation:isolate;
+}
+.gameApp::before,.gameApp::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:240px;
+  height:240px;
+  border-radius:50%;
+  background:radial-gradient(circle,#74c9ff55 0 8%,transparent 9%);
+  filter:blur(.2px);
+}
+.gameApp::before{left:-70px;bottom:-90px}
+.gameApp::after{right:-100px;top:90px}
+.gameApp .topbar{
+  min-height:82px;
+  align-items:center;
+  margin:0 0 12px;
+  padding:6px 8px 10px;
+}
+.gameApp .brand{gap:14px}
+.gameApp .robot{
+  width:68px;
+  height:68px;
+  display:grid;
+  place-items:center;
+  border:3px solid #77caff;
+  border-radius:50%;
+  background:linear-gradient(145deg,#183e77,#071a46);
+  box-shadow:0 0 18px #69aaffaa,inset 0 0 12px #50aaff88;
+  font-size:34px;
+}
+.gameApp h1{
+  font-size:clamp(25px,3vw,38px);
+  text-shadow:0 4px 0 #173b84,0 0 12px #74caff;
+  letter-spacing:.02em;
+}
+.gameApp .subtitle{
+  color:#d9edff;
+  font-size:clamp(12px,1.4vw,16px);
+  text-shadow:0 2px 4px #164b93;
+}
+.gameApp .topbar>div:last-child{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+.gameApp .home-button,.gameApp .score{
+  min-height:48px;
+  display:inline-flex;
+  align-items:center;
+  border:3px solid #75d3ff;
+  border-radius:999px;
+  background:linear-gradient(180deg,#2a73b8,#16417d);
+  box-shadow:0 5px 0 #071e4c,0 0 12px #50aafaaa,inset 0 2px 0 #a6e3ff;
+  color:#fff;
+  font-size:16px;
+}
+.gameApp .home-button{padding:8px 18px}
+.gameApp .score{padding:8px 18px;white-space:nowrap}
+.gameApp .shell{
+  max-width:1360px;
+  margin:0 auto;
+  padding:14px;
+  border:3px solid #72d1ff;
+  border-radius:24px;
+  background:linear-gradient(145deg,rgba(22,85,157,.94),rgba(12,48,104,.92));
+  box-shadow:0 8px 0 #071e4c,0 0 28px #3db4ff66,inset 0 0 20px #69d1ff33;
+}
+.gameApp .toolbar{margin-bottom:12px}
+.gameApp .tabs{flex:1;gap:8px}
+.gameApp .tab{
+  flex:1;
+  min-height:48px;
+  border:2px solid #66c6ff;
+  border-radius:999px;
+  background:linear-gradient(180deg,#2d78c3,#184a8a);
+  box-shadow:0 4px 0 #092c60,inset 0 2px 0 #98dfff;
+  font-size:15px;
+}
+.gameApp .tab[aria-selected="true"]{
+  outline:0;
+  border-color:#ffe27a;
+  background:linear-gradient(180deg,#ffd557,#e59c12);
+  color:#17345d;
+  box-shadow:0 4px 0 #9a6207,inset 0 2px 0 #fff2af;
+}
+.gameApp .reset{
+  min-height:48px;
+  border:2px solid #78cfff;
+  border-radius:999px;
+  background:linear-gradient(180deg,#1b69a8,#12345f);
+  box-shadow:0 4px 0 #081e43,inset 0 2px 0 #9edaff;
+  color:#fff;
+  padding:8px 18px;
+}
+.gameApp .mission{
+  margin:0 0 8px;
+  font-size:21px;
+  text-shadow:0 3px 0 #123d82;
+}
+.gameApp .mission-copy{
+  min-height:44px;
+  display:flex;
+  align-items:center;
+  margin:0 0 10px;
+  padding:8px 14px;
+  border:1px solid #77baf0;
+  border-radius:12px;
+  background:#0e3a79;
+  color:#e5f2ff;
+}
+.gameApp .layout{
+  grid-template-columns:minmax(0,1.65fr) minmax(300px,.85fr);
+  gap:12px;
+}
+.gameApp .task-prompt{
+  min-height:52px;
+  display:flex;
+  align-items:center;
+  margin:0 0 10px;
+  padding:9px 14px;
+  border-radius:12px;
+  background:linear-gradient(90deg,#ffd561,#ffaf28);
+  color:#17345d;
+  box-shadow:0 4px 0 #b66d14,inset 0 2px 0 #fff8b8;
+  font-size:14px;
+  font-weight:850;
+}
+.gameApp .steps{gap:8px}
+.gameApp .step{min-height:52px}
+.gameApp .step-label{
+  min-height:52px;
+  display:flex;
+  align-items:center;
+  padding:8px 16px;
+  border:2px solid #65c8ff;
+  border-radius:999px;
+  background:linear-gradient(180deg,#1c67b3,#123e7a);
+  box-shadow:0 4px 0 #082a5b,inset 0 2px 0 #85d7ff;
+  color:#fff;
+  font-size:15px;
+  font-weight:800;
+}
+.gameApp .step-label.selected{
+  border-color:#ffd45e;
+  box-shadow:0 4px 0 #082a5b,0 0 12px #ffd45e99,inset 0 2px 0 #85d7ff;
+}
+.gameApp .step-index{color:#fff;margin-right:8px}
+.gameApp .move{
+  width:46px;
+  height:46px;
+  border:2px solid #77cfff;
+  border-radius:14px;
+  background:linear-gradient(180deg,#2e82c7,#17477e);
+  box-shadow:0 4px 0 #082b5a,inset 0 2px 0 #9cdeff;
+  font-size:21px;
+}
+.gameApp .action{
+  min-height:48px;
+  border:2px solid #ffe27a;
+  border-radius:999px;
+  background:linear-gradient(180deg,#ffd863,#eaa316);
+  box-shadow:0 5px 0 #9c6507,inset 0 2px 0 #fff5ad;
+  color:#18365d;
+  font-size:15px;
+  padding:9px 20px;
+}
+.gameApp .status{
+  min-height:50px;
+  border:1px solid #79baf0;
+  border-radius:12px;
+  background:#153b70;
+  color:#edf7ff;
+  box-shadow:inset 0 1px 0 #86b9ee;
+}
+.gameApp .status.success{background:#155a54;border-color:#6adfb5}
+.gameApp .status.error{background:#70364f;border-color:#ff8799}
+.gameApp .card{
+  border:2px solid #62bff4;
+  border-radius:18px;
+  background:linear-gradient(145deg,#174e8b,#102f67);
+  box-shadow:0 5px 0 #08234d,inset 0 1px 0 #88cfff;
+}
+.gameApp .card h3{
+  display:inline-flex;
+  align-items:center;
+  min-height:42px;
+  margin:-3px 0 10px;
+  padding:7px 14px;
+  border:2px solid #ffe57d;
+  border-radius:999px;
+  background:linear-gradient(180deg,#ffd65b,#efa51b);
+  color:#17365e;
+  box-shadow:0 3px 0 #9c6507;
+}
+.gameApp .card p{color:#edf7ff}
+.gameApp .facts{color:#bbdafe!important}
+.gameApp .camera-card{padding:14px}
+.gameApp .preview{
+  width:100%;
+  max-width:none;
+  height:210px;
+  aspect-ratio:auto;
+  border:3px solid #37c7ef;
+  border-radius:14px;
+  background:linear-gradient(135deg,#16365e,#091c3c);
+  box-shadow:inset 0 0 20px #38a9d455,0 0 12px #4ac8ff55;
+}
+.gameApp .camera-actions button{
+  min-height:42px;
+  border:2px solid #77cff9;
+  border-radius:999px;
+  box-shadow:0 3px 0 #08274e;
+}
+.gameApp .start-camera{background:linear-gradient(180deg,#22afe8,#1774bd)}
+.gameApp .stop-camera{background:linear-gradient(180deg,#4c86bb,#244e7e)}
+.gameApp .footer{display:none}
+@media(max-width:760px){
+  .gameApp{padding:12px 10px 18px}
+  .gameApp .topbar{align-items:flex-start}
+  .gameApp .robot{width:48px;height:48px;font-size:24px}
+  .gameApp .topbar>div:last-child{gap:5px}
+  .gameApp .home-button,.gameApp .score{min-height:40px;font-size:13px;padding:7px 10px}
+  .gameApp .tabs{width:100%}
+  .gameApp .tab{flex:none;min-width:calc(50% - 4px)}
+  .gameApp .layout{grid-template-columns:1fr}
+  .gameApp .preview{height:240px}
+}
 .instruction-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;background:rgba(4,20,48,.82);backdrop-filter:blur(8px)}
 .instruction-overlay[hidden]{display:none}
 .instruction-dialog{width:min(920px,100%);max-height:min(88vh,760px);overflow:auto;border:3px solid #72b1ff;border-radius:24px;background:linear-gradient(145deg,#173967,#0d2347);box-shadow:0 24px 80px #020817cc;padding:20px 22px 24px;color:#f2f6ff}
