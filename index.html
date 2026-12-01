@@ -1119,7 +1119,7 @@ function openGame(level = 0) {
 }
 
 document.querySelectorAll("[data-start-game]").forEach(button => {
-  button.addEventListener("click", () => openGame(0));
+  button.addEventListener("click", openInstructions);
 });
 document.querySelectorAll("[data-open-game]").forEach(button => {
   button.addEventListener("click", () => openGame(Number(button.dataset.openGame)));
