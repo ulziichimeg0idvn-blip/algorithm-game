@@ -97,10 +97,50 @@ h1{font-size:clamp(23px,4vw,34px);line-height:1.15;letter-spacing:.01em;margin:0
 .maze-hint{margin:10px 0 0;color:var(--muted);font-size:12px;text-align:center}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.camera-card{grid-column:span 2}.preview{width:min(100%,280px)}}
 @media(max-width:520px){.page{padding:12px 10px 18px}.shell{padding:10px}.topbar{align-items:flex-start}.robot{font-size:25px}.score{font-size:12px;padding:7px 10px}.side{grid-template-columns:1fr}.camera-card{grid-column:auto}.preview{width:100%;max-width:300px}.tab{padding:8px 10px}.step-label{font-size:12px}}
+.landing{position:relative;width:100%;min-height:100vh;overflow:hidden;background:#0d4e9a;isolation:isolate}
+.landing::before{content:"";position:absolute;inset:0;background:url("hero-bg.png") center top/cover no-repeat;z-index:-2}
+.landing::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,31,78,.03),rgba(6,31,78,.12));z-index:-1;pointer-events:none}
+.landing-hotspots{position:absolute;inset:0}
+.landing-button{position:absolute;border:0;background:transparent;color:transparent;cursor:pointer;padding:0;border-radius:22px}
+.landing-button:focus-visible{outline:4px solid #fff;outline-offset:-8px;box-shadow:0 0 0 8px #5ca6ff}
+.landing-start{left:33.2%;top:58.2%;width:31.5%;height:9.2%}
+.landing-guide{left:35.2%;top:69.5%;width:13.8%;height:6.8%}
+.landing-info{left:50.6%;top:69.5%;width:13.8%;height:6.8%}
+.landing-linear{left:74.7%;top:42.3%;width:20.7%;height:7.8%}
+.landing-condition{left:74.7%;top:50.9%;width:20.7%;height:7.8%}
+.landing-repeat{left:74.7%;top:59.5%;width:20.7%;height:7.8%}
+.landing-puzzle{left:74.7%;top:68.1%;width:20.7%;height:7.8%}
+.gameApp{max-width:1180px;margin:0 auto;padding:16px 18px 24px}
+.gameApp[hidden],.landing[hidden]{display:none}
+.home-button{border:1px solid #34517f;border-radius:999px;background:#253f70;padding:8px 12px;font-weight:750}
+.home-button:hover{background:#31517f}
+@media(max-width:760px){
+  .landing::before{background-position:center top;background-size:auto 100%}
+  .landing-hotspots{min-height:100vh}
+  .landing-start{left:17%;top:60%;width:66%;height:8.5%}
+  .landing-guide{left:15%;top:70.5%;width:33%;height:7%}
+  .landing-info{left:52%;top:70.5%;width:33%;height:7%}
+  .landing-linear{left:68%;top:43%;width:30%;height:7%}
+  .landing-condition{left:68%;top:51%;width:30%;height:7%}
+  .landing-repeat{left:68%;top:59%;width:30%;height:7%}
+  .landing-puzzle{left:68%;top:67%;width:30%;height:7%}
+}
+@media(max-width:520px){.landing::before{background-size:auto 100%}}
 </style>
 </head>
 <body>
-<div class="page">
+<section class="landing" id="landing" aria-label="Алгоритмын адал явдал нүүр">
+  <nav class="landing-hotspots" aria-label="Нүүрний цэс">
+    <button class="landing-button landing-start" type="button" data-start-game aria-label="Тоглоом эхлүүлэх">Тоглоом эхлүүлэх</button>
+    <button class="landing-button landing-guide" type="button" data-open-game="0" aria-label="Заавар">Заавар</button>
+    <button class="landing-button landing-info" type="button" data-open-game="0" aria-label="Тухай">Тухай</button>
+    <button class="landing-button landing-linear" type="button" data-open-game="1" aria-label="Шугаман алгоритм">Шугаман алгоритм</button>
+    <button class="landing-button landing-condition" type="button" data-open-game="2" aria-label="Салаалсан алгоритм">Салаалсан алгоритм</button>
+    <button class="landing-button landing-repeat" type="button" data-open-game="3" aria-label="Давталттай алгоритм">Давталттай алгоритм</button>
+    <button class="landing-button landing-puzzle" type="button" data-open-game="1" aria-label="Алгоритмын бодлого">Алгоритмын бодлого</button>
+  </nav>
+</section>
+<div class="gameApp" id="gameApp" hidden>
   <header class="topbar">
     <div class="brand">
       <span class="robot" aria-hidden="true">🤖</span>
@@ -109,7 +149,10 @@ h1{font-size:clamp(23px,4vw,34px);line-height:1.15;letter-spacing:.01em;margin:0
         <p class="subtitle">8-р анги · Шугаман ба салаалсан алгоритм · Туршилтын хувилбар</p>
       </div>
     </div>
-    <div class="score" aria-live="polite">⭐ Оноо: <span id="score">0</span></div>
+    <div>
+      <button class="home-button" id="homeButton" type="button">⌂ Нүүр</button>
+      <span class="score" aria-live="polite">⭐ Оноо: <span id="score">0</span></span>
+    </div>
   </header>
 
   <main class="shell">
@@ -1000,6 +1043,29 @@ startButton.addEventListener("click", async () => {
 stopButton.addEventListener("click", () => {
   stopCamera();
   setCameraStatus("Гарын удирдлага унтарсан.");
+});
+
+const landing = $("#landing");
+const gameApp = $("#gameApp");
+
+function openGame(level = 0) {
+  landing.hidden = true;
+  gameApp.hidden = false;
+  renderLevel(level);
+  window.scrollTo({top: 0, behavior:"smooth"});
+}
+
+document.querySelectorAll("[data-start-game]").forEach(button => {
+  button.addEventListener("click", () => openGame(0));
+});
+document.querySelectorAll("[data-open-game]").forEach(button => {
+  button.addEventListener("click", () => openGame(Number(button.dataset.openGame)));
+});
+$("#homeButton").addEventListener("click", () => {
+  if (cameraRunning) stopCamera();
+  gameApp.hidden = true;
+  landing.hidden = false;
+  window.scrollTo({top: 0, behavior:"smooth"});
 });
 
 renderLevel(0);
