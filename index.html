@@ -402,11 +402,11 @@ h1{font-size:clamp(23px,4vw,34px);line-height:1.15;letter-spacing:.01em;margin:0
   <nav class="landing-hotspots" aria-label="Нүүрний цэс">
     <button class="landing-button landing-start" type="button" data-start-game aria-label="Тоглоом эхлүүлэх">Тоглоом эхлүүлэх</button>
     <button class="landing-button landing-guide" type="button" data-open-guide aria-label="Заавар">Заавар</button>
-    <button class="landing-button landing-info" type="button" data-open-game="0" aria-label="Тухай">Тухай</button>
-    <button class="landing-button landing-linear" type="button" data-open-game="1" aria-label="Шугаман алгоритм">Шугаман алгоритм</button>
-    <button class="landing-button landing-condition" type="button" data-open-game="2" aria-label="Салаалсан алгоритм">Салаалсан алгоритм</button>
-    <button class="landing-button landing-repeat" type="button" data-open-game="3" aria-label="Давталттай алгоритм">Давталттай алгоритм</button>
-    <button class="landing-button landing-puzzle" type="button" data-open-game="1" aria-label="Алгоритмын бодлого">Алгоритмын бодлого</button>
+    <button class="landing-button landing-info" type="button" data-open-game="info" aria-label="Тухай">Тухай</button>
+    <button class="landing-button landing-linear" type="button" data-open-game="linear" aria-label="Шугаман алгоритм">Шугаман алгоритм</button>
+    <button class="landing-button landing-condition" type="button" data-open-game="branching" aria-label="Салаалсан алгоритм">Салаалсан алгоритм</button>
+    <button class="landing-button landing-repeat" type="button" data-open-game="repeat" aria-label="Давталттай алгоритм">Давталттай алгоритм</button>
+    <button class="landing-button landing-puzzle" type="button" data-open-game="puzzle" aria-label="Алгоритмын бодлого">Алгоритмын бодлого</button>
   </nav>
 </section>
 <div class="instruction-overlay" id="instructionOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="instructionTitle">
@@ -1620,7 +1620,17 @@ document.querySelectorAll("[data-start-game]").forEach(button => {
   button.addEventListener("click", openInstructions);
 });
 document.querySelectorAll("[data-open-game]").forEach(button => {
-  button.addEventListener("click", () => openGame(Number(button.dataset.openGame)));
+  const landingLevelMap = {
+    linear: 1,
+    branching: 2,
+    repeat: 3,
+    puzzle: 1,
+    info: 0
+  };
+  button.addEventListener("click", () => {
+    const target = button.dataset.openGame;
+    openGame(target in landingLevelMap ? landingLevelMap[target] : Number(target));
+  });
 });
 const instructionOverlay = $("#instructionOverlay");
 const closeInstructionsButton = $("#closeInstructions");
