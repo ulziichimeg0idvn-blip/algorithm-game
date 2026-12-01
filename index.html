@@ -94,6 +94,17 @@ h1{font-size:clamp(23px,4vw,34px);line-height:1.15;letter-spacing:.01em;margin:0
 .maze-controls{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:10px}
 .maze-controls .run-program{background:#17805d}
 .maze-controls button:disabled{opacity:.5;cursor:not-allowed}
+.branch-command[hidden]{display:none}
+.branch-command{background:linear-gradient(180deg,#a4eb66,#3b9a43)!important}
+.false-command{background:linear-gradient(180deg,#ff9ba9,#bd4767)!important}
+.maze-cell.branch-junction{
+  background:#ffd86a;
+  color:#8d4c00;
+  border:3px solid #fff1a6;
+  border-radius:50%;
+  font-size:24px;
+  box-shadow:0 0 16px #ffd86a;
+}
 .maze-hint{margin:10px 0 0;color:var(--muted);font-size:12px;text-align:center}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.camera-card{grid-column:span 2}.preview{width:min(100%,280px)}}
 @media(max-width:520px){.page{padding:12px 10px 18px}.shell{padding:10px}.topbar{align-items:flex-start}.robot{font-size:25px}.score{font-size:12px;padding:7px 10px}.side{grid-template-columns:1fr}.camera-card{grid-column:auto}.preview{width:100%;max-width:300px}.tab{padding:8px 10px}.step-label{font-size:12px}}
@@ -491,6 +502,8 @@ h1{font-size:clamp(23px,4vw,34px);line-height:1.15;letter-spacing:.01em;margin:0
               <button type="button" data-command="forward">⬆ Урагш</button>
               <button type="button" data-command="right">↻ Баруун эргэх</button>
               <button type="button" data-command="left">↺ Зүүн эргэх</button>
+              <button type="button" data-command="iftrue" class="branch-command true-command" hidden>◆ Тийм</button>
+              <button type="button" data-command="iffalse" class="branch-command false-command" hidden>◆ Үгүй</button>
               <button class="run-program" type="button" id="runMaze">▶ Ажиллуулах</button>
               <button type="button" id="undoMaze">↶ Буцаах</button>
               <button type="button" id="clearMaze">Цэвэрлэх</button>
@@ -624,6 +637,84 @@ const mazeLevels = [
   }
 ];
 
+const branchMazeLevels = [
+  {
+    title: "Даалгавар 01 — Шийдвэрт зам",
+    points: 20,
+    start: 20,
+    goal: 8,
+    junction: 12,
+    state: true,
+    condition: "Урд зам нээлттэй юу?",
+    trueLabel: "Тийм",
+    falseLabel: "Үгүй",
+    instruction: "Урд зам нээлттэй бол шууд замаар яв, нээлттэй биш бол тойрч яв.",
+    trueRoute: [20,15,10,11,12,13,8],
+    falseRoute: [20,21,16,17,12,13,8],
+    solution: ["forward","forward","forward","iftrue","forward","right","forward"]
+  },
+  {
+    title: "Даалгавар 02 — Гэрэл дохио",
+    points: 20,
+    start: 20,
+    goal: 3,
+    junction: 13,
+    state: true,
+    condition: "Гэрэл ногоон юу?",
+    trueLabel: "Ногоон",
+    falseLabel: "Хүлээ",
+    instruction: "Гэрэл ногоон бол урагшлах, үгүй бол зогсоод баруун замаар эргэ.",
+    trueRoute: [20,15,10,11,12,13,8,3],
+    falseRoute: [20,21,16,17,12,13,8,3],
+    solution: ["forward","forward","forward","iftrue","right","forward","forward","forward"]
+  },
+  {
+    title: "Даалгавар 03 — Цэнэг ба зорилго",
+    points: 25,
+    start: 20,
+    goal: 3,
+    junction: 12,
+    state: true,
+    condition: "Хүчдэлийн цэнэг хангалттай юу?",
+    trueLabel: "Тийм",
+    falseLabel: "Үгүй",
+    instruction: "Цэнэг хангалттай бол одруу шууд яв, хангалтгүй бол тойрч цэнэг ав.",
+    trueRoute: [20,15,10,11,12,13,8,3],
+    falseRoute: [20,21,22,17,12,13,8,3],
+    solution: ["forward","forward","forward","iftrue","forward","right","forward","forward"]
+  },
+  {
+    title: "Даалгавар 04 — Түлхүүр ба хаалга",
+    points: 25,
+    start: 20,
+    goal: 3,
+    junction: 12,
+    state: false,
+    condition: "Түлхүүртэй юу?",
+    trueLabel: "Тийм",
+    falseLabel: "Үгүй",
+    instruction: "Түлхүүртэй бол хаалга нээнэ, үгүй бол хаалганы тойрч одонд яв.",
+    trueRoute: [20,15,10,11,12,7,8,3],
+    falseRoute: [20,21,22,17,12,13,8,3],
+    solution: ["forward","forward","forward","iffalse","right","forward","forward","forward"]
+  },
+  {
+    title: "Даалгавар 05 — Замын салбар",
+    points: 30,
+    start: 20,
+    goal: 3,
+    junction: 11,
+    state: true,
+    condition: "Урд зам чөлөөтэй юу?",
+    trueLabel: "Тийм",
+    falseLabel: "Үгүй",
+    instruction: "Урд зам чөлөөтэй бол урагш, үгүй бол баруун эргийн замаар яв.",
+    trueRoute: [20,15,10,11,12,13,8,3],
+    falseRoute: [20,21,22,17,12,13,8,3],
+    solution: ["forward","forward","forward","iftrue","right","forward","forward","forward"]
+  }
+];
+
 const $ = selector => document.querySelector(selector);
 let currentLevel = 0;
 let score = 0;
@@ -637,6 +728,8 @@ let mazeDirection = 0;
 let mazeCommands = [];
 let mazeRunning = false;
 let mazeWon = false;
+let isBranchMode = false;
+let currentBranchMaze = 0;
 const stepList = $("#steps");
 const gameStatus = $("#gameStatus");
 const orderGame = $("#orderGame");
@@ -653,21 +746,28 @@ function renderLevel(index) {
   const level = levels[index];
   currentSteps = level.steps.map(step => ({...step}));
   selectedStepIndex = 0;
-  const isMazeLevel = index === 1;
+  const isMazeLevel = index === 1 || index === 2;
+  isBranchMode = index === 2;
   orderGame.hidden = isMazeLevel;
   mazeGame.hidden = !isMazeLevel;
   mazeGestureGuide.hidden = !isMazeLevel;
   $("#missionTitle").textContent = level.title;
   $("#missionCopy").textContent = level.copy;
-  $("#prompt").textContent = isMazeLevel
-    ? "Роботын замд таарах командын алгоритм зохиогоод алгаа нээж ажиллуулаарай."
-    : level.prompt;
-  $("#lesson").textContent = isMazeLevel
-    ? "Алгоритм нь командуудын дараалал. Урагшлах, баруун/зүүн эргэх командуудыг зөв дараалж роботыг одонд хүргэнэ."
+  $("#prompt").textContent = isBranchMode
+    ? "Нөхцөлийг шалгаад “Тийм” эсвэл “Үгүй” сунгалтыг сонгож роботыг зорилгод хүргэ."
+    : isMazeLevel
+      ? "Роботын замд таарах командын алгоритм зохиогоод алгаа нээж ажиллуулаарай."
+      : level.prompt;
+  $("#lesson").textContent = isBranchMode
+    ? "Салаалсан алгоритм нөхцөлийн үнэн/худал хариунд зөв замаар шилжинэ."
+    : isMazeLevel
+      ? "Алгоритм нь командуудын дараалал. Урагшлах, баруун/зүүн эргэх командуудыг зөв дараалж роботыг одонд хүргэнэ."
     : level.lesson;
-  $("#lessonTip").textContent = isMazeLevel
-    ? "Замаас гарахгүйгээр чиглэлээ тооцоолж, алдаа гарвал дахин эхлүүлээрэй."
-    : level.tip;
+  $("#lessonTip").textContent = isBranchMode
+    ? "Нөхцөл бодож Тийм/Үгүй сонголтыг зөв дарааллаар нэмээрэй."
+    : isMazeLevel
+      ? "Замаас гарахгүйгээр чиглэлээ тооцоолж, алдаа гарвал дахин эхлүүлээрэй."
+      : level.tip;
   cameraHelp.textContent = isMazeLevel
     ? "Эхлээд гараа атгаж идэвхжүүлнэ. Дээш заах — урагшлах; баруун/зүүн заах — эргэх; алгаа нээх — алгоритм ажиллуулах. Команд бүрийн дараа дахин атгана."
     : "Эхлээд гараа атгаж идэвхжүүлнэ. Дээш заах — алхам зөөх; баруун/зүүн заах — түвшин солих; алгаа нээх — шалгах. Дохио бүрийн дараа дахин атгана.";
@@ -677,7 +777,8 @@ function renderLevel(index) {
   gameStatus.className = "status";
   gameStatus.textContent = "Бэлэн! Даалгавраа гүйцэтгээрэй.";
   renderSteps();
-  if (isMazeLevel) renderMazeLevel(0);
+  if (isBranchMode) renderBranchMazeLevel(0);
+  else if (isMazeLevel) renderMazeLevel(0);
 }
 
 function renderSteps() {
@@ -746,6 +847,11 @@ function checkOrder() {
 }
 
 function renderMazeLevel(index) {
+  mazeGame.classList.remove("branch-mode");
+  document.querySelectorAll(".branch-command").forEach(button => { button.hidden = true; });
+  document.querySelectorAll(".maze-controls [data-command]").forEach(button => {
+    if (button.dataset.command !== "iftrue" && button.dataset.command !== "iffalse") button.hidden = false;
+  });
   currentMaze = index;
   mazePosition = mazeLevels[index].route[0];
   mazeDirection = 0;
@@ -765,6 +871,99 @@ function renderMazeLevel(index) {
     mazePicker.append(button);
   });
   renderMazeBoard();
+  renderMazeProgram();
+}
+
+function renderBranchMazeLevel(index) {
+  currentBranchMaze = index;
+  const task = branchMazeLevels[index];
+  mazePosition = task.start;
+  mazeDirection = 0;
+  mazeCommands = [];
+  mazeRunning = false;
+  mazeWon = false;
+  mazeGestureGuide.hidden = true;
+  mazeGame.classList.add("branch-mode");
+
+  document.querySelectorAll(".maze-controls [data-command]").forEach(button => {
+    button.hidden = button.dataset.command === "iftrue" || button.dataset.command === "iffalse"
+      ? false
+      : false;
+  });
+  document.querySelectorAll(".branch-command").forEach(button => {
+    button.hidden = false;
+  });
+
+  mazeInfo.textContent = `${task.title} · ⭐ ${task.points} оноо`;
+  $("#missionCopy").textContent = task.instruction;
+  $("#prompt").textContent = `${task.condition} (${task.state ? "Одоогийн нөхцөл: Тийм" : "Одоогийн нөхцөл: Үгүй"})`;
+
+  mazePicker.replaceChildren();
+  branchMazeLevels.forEach((branch, branchIndex) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = `${branchIndex + 1}`;
+    button.setAttribute("aria-label", branch.title);
+    button.setAttribute("aria-pressed", String(branchIndex === index));
+    button.addEventListener("click", () => renderBranchMazeLevel(branchIndex));
+    mazePicker.append(button);
+  });
+  renderBranchBoard();
+  renderMazeProgram();
+  renderBranchControls();
+  gameStatus.className = "status";
+  gameStatus.textContent = task.instruction;
+}
+
+function renderBranchBoard() {
+  const task = branchMazeLevels[currentBranchMaze];
+  const route = new Set([...task.trueRoute, ...task.falseRoute]);
+  mazeBoard.replaceChildren();
+  for (let cellIndex = 0; cellIndex < 25; cellIndex++) {
+    const cell = document.createElement("div");
+    cell.className = "maze-cell";
+    cell.setAttribute("role", "gridcell");
+    cell.setAttribute("aria-label", `${Math.floor(cellIndex / 5) + 1}-р мөр, ${cellIndex % 5 + 1}-р багана`);
+    if (route.has(cellIndex)) cell.classList.add("path");
+    if (cellIndex === task.junction) {
+      cell.className = "maze-cell branch-junction";
+      cell.textContent = "◆";
+    } else if (cellIndex === mazePosition) {
+      cell.classList.add("robot");
+      const robot = document.createElement("span");
+      robot.textContent = "🤖";
+      robot.style.transform = `rotate(${mazeDirection * 90}deg)`;
+      cell.append(robot);
+    } else if (cellIndex === task.goal) {
+      cell.classList.add("target");
+      cell.textContent = "⭐";
+    } else if (route.has(cellIndex)) {
+      cell.textContent = "▪";
+    } else {
+      cell.textContent = "▫";
+    }
+    mazeBoard.append(cell);
+  }
+}
+
+function renderBranchControls() {
+  mazePicker.querySelectorAll("button").forEach((button, index) => {
+    button.disabled = mazeRunning;
+    button.setAttribute("aria-pressed", String(index === currentBranchMaze));
+  });
+  document.querySelectorAll(".tab").forEach(button => button.disabled = mazeRunning);
+  document.querySelectorAll(".maze-controls [data-command]").forEach(button => {
+    button.hidden = false;
+    button.disabled = mazeRunning || mazeWon;
+  });
+  document.querySelectorAll(".branch-command").forEach(button => {
+    const task = branchMazeLevels[currentBranchMaze];
+    if (button.dataset.command === "iftrue") button.textContent = `◆ ${task.trueLabel}`;
+    if (button.dataset.command === "iffalse") button.textContent = `◆ ${task.falseLabel}`;
+  });
+  $("#runMaze").disabled = mazeRunning || mazeWon || !mazeCommands.length;
+  $("#undoMaze").disabled = mazeRunning || !mazeCommands.length;
+  $("#clearMaze").disabled = mazeRunning || !mazeCommands.length;
   renderMazeProgram();
 }
 
@@ -826,7 +1025,9 @@ function renderMazeProgram() {
 const mazeCommandLabels = {
   forward: "⬆ Урагш",
   right: "↻ Баруун",
-  left: "↺ Зүүн"
+  left: "↺ Зүүн",
+  iftrue: "◆ Тийм",
+  iffalse: "◆ Үгүй"
 };
 const mazeDirections = [[-1, 0], [0, 1], [1, 0], [0, -1]];
 
@@ -836,8 +1037,59 @@ function addMazeCommand(command) {
   renderMazeProgram();
 }
 
+async function runBranchMazeProgram() {
+  if (!mazeCommands.length) {
+    gameStatus.className = "status error";
+    gameStatus.textContent = "Нөхцөл болон хөдөлгөөний командыг эхлээд сонгоно уу.";
+    return;
+  }
+
+  mazeRunning = true;
+  renderBranchControls();
+  const task = branchMazeLevels[currentBranchMaze];
+
+  const matches = mazeCommands.length === task.solution.length
+    && mazeCommands.every((command, index) => command === task.solution[index]);
+  if (!matches) {
+    await new Promise(resolve => setTimeout(resolve, 350));
+    mazeRunning = false;
+    renderBranchControls();
+    gameStatus.className = "status error";
+    gameStatus.textContent = "Нөхцөл буруу шийдвэрлэгдсэн байна. Нөхцөл ба замын дарааллыг дахин шалгаарай.";
+    return;
+  }
+
+  const route = task.state ? task.trueRoute : task.falseRoute;
+  mazePosition = route[0];
+  mazeDirection = 0;
+  renderBranchBoard();
+  gameStatus.className = "status";
+  gameStatus.textContent = "Салаалсан алгоритм ажиллаж байна...";
+
+  for (const cell of route.slice(1)) {
+    await new Promise(resolve => setTimeout(resolve, 280));
+    mazePosition = cell;
+    renderBranchBoard();
+  }
+
+  mazeRunning = false;
+  mazeWon = true;
+  renderBranchControls();
+  if (!completedMazes.has(100 + currentBranchMaze)) {
+    completedMazes.add(100 + currentBranchMaze);
+    score += task.points;
+    $("#score").textContent = score;
+  }
+  gameStatus.className = "status success";
+  gameStatus.textContent = `🎉 Зөв салаалсан алгоритм! ${task.points} оноо авлаа.`;
+}
+
 async function runMazeProgram() {
   if (mazeRunning) return;
+  if (isBranchMode) {
+    await runBranchMazeProgram();
+    return;
+  }
   if (!mazeCommands.length) {
     gameStatus.className = "status error";
     gameStatus.textContent = "Алгоритм ажиллуулахын өмнө команд оруулна уу.";
@@ -917,10 +1169,15 @@ function renderMazeLevelControls() {
 function resetMazeProgram() {
   if (mazeRunning) return;
   mazeCommands = [];
-  mazePosition = mazeLevels[currentMaze].route[0];
+  if (isBranchMode) {
+    mazePosition = branchMazeLevels[currentBranchMaze].start;
+  } else {
+    mazePosition = mazeLevels[currentMaze].route[0];
+  }
   mazeDirection = 0;
   mazeWon = false;
-  renderMazeBoard();
+  if (isBranchMode) renderBranchBoard();
+  else renderMazeBoard();
   renderMazeProgram();
   gameStatus.className = "status";
   gameStatus.textContent = "Эхлэлд буцлаа. Шинэ алгоритм зохиогоорой.";
@@ -932,7 +1189,7 @@ function handleKeyboardShortcuts(event) {
   const key = event.key.toLowerCase();
   if (isFormField && key !== "escape") return;
 
-  if (currentLevel === 1) {
+  if (currentLevel === 1 || currentLevel === 2) {
     if (event.key === "ArrowUp" || key === "w") {
       event.preventDefault();
       if (!mazeRunning) addMazeCommand("forward");
@@ -1154,7 +1411,7 @@ function classifyGesture(landmarks) {
 }
 
 function applyGesture(gesture) {
-  if (currentLevel === 1) {
+  if (currentLevel === 1 || currentLevel === 2) {
     if (gesture === "up") {
       addMazeCommand("forward");
       setCameraStatus("Дээш дохио · Урагшлах команд нэмлээ.", "ok");
