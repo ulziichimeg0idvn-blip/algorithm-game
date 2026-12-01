@@ -114,6 +114,23 @@ h1{font-size:clamp(23px,4vw,34px);line-height:1.15;letter-spacing:.01em;margin:0
 .gameApp[hidden],.landing[hidden]{display:none}
 .home-button{border:1px solid #34517f;border-radius:999px;background:#253f70;padding:8px 12px;font-weight:750}
 .home-button:hover{background:#31517f}
+.instruction-overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:18px;background:rgba(4,20,48,.82);backdrop-filter:blur(8px)}
+.instruction-overlay[hidden]{display:none}
+.instruction-dialog{width:min(920px,100%);max-height:min(88vh,760px);overflow:auto;border:3px solid #72b1ff;border-radius:24px;background:linear-gradient(145deg,#173967,#0d2347);box-shadow:0 24px 80px #020817cc;padding:20px 22px 24px;color:#f2f6ff}
+.instruction-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.instruction-title h2{margin:0;font-size:clamp(24px,4vw,36px);color:#fff}
+.close-instructions{width:42px;height:42px;border:2px solid #72b1ff;border-radius:50%;background:#203e70;color:#fff;font-size:22px;font-weight:900}
+.instruction-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.instruction-card{border:1px solid #4b6d9d;border-radius:16px;background:#102b52;padding:14px}
+.instruction-card h3{margin:0 0 8px;font-size:17px;color:#ffd45e}
+.instruction-card p{margin:5px 0;color:#dbe9ff;font-size:14px}
+.instruction-card ol,.instruction-card ul{margin:7px 0 0;padding-left:21px;color:#dbe9ff}
+.instruction-card li{margin:7px 0}
+.gesture-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.gesture-item{display:flex;align-items:center;gap:8px;border-radius:10px;background:#1b3a67;padding:8px}
+.gesture-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#315d9c;font-size:24px}
+.instruction-start{display:block;margin:16px auto 0;border:0;border-radius:999px;background:#ffbe32;padding:11px 24px;color:#1d2d4d;font-size:16px;font-weight:900;box-shadow:0 5px 0 #a86f10}
+@media(max-width:760px){.instruction-grid{grid-template-columns:1fr}.instruction-dialog{padding:16px}.gesture-list{grid-template-columns:1fr}}
 @media(max-width:760px){
   .landing::before{background-position:center top;background-size:auto 100%}
   .landing-hotspots{min-height:100vh}
@@ -132,7 +149,7 @@ h1{font-size:clamp(23px,4vw,34px);line-height:1.15;letter-spacing:.01em;margin:0
 <section class="landing" id="landing" aria-label="Алгоритмын адал явдал нүүр">
   <nav class="landing-hotspots" aria-label="Нүүрний цэс">
     <button class="landing-button landing-start" type="button" data-start-game aria-label="Тоглоом эхлүүлэх">Тоглоом эхлүүлэх</button>
-    <button class="landing-button landing-guide" type="button" data-open-game="0" aria-label="Заавар">Заавар</button>
+    <button class="landing-button landing-guide" type="button" data-open-guide aria-label="Заавар">Заавар</button>
     <button class="landing-button landing-info" type="button" data-open-game="0" aria-label="Тухай">Тухай</button>
     <button class="landing-button landing-linear" type="button" data-open-game="1" aria-label="Шугаман алгоритм">Шугаман алгоритм</button>
     <button class="landing-button landing-condition" type="button" data-open-game="2" aria-label="Салаалсан алгоритм">Салаалсан алгоритм</button>
@@ -140,6 +157,52 @@ h1{font-size:clamp(23px,4vw,34px);line-height:1.15;letter-spacing:.01em;margin:0
     <button class="landing-button landing-puzzle" type="button" data-open-game="1" aria-label="Алгоритмын бодлого">Алгоритмын бодлого</button>
   </nav>
 </section>
+<div class="instruction-overlay" id="instructionOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="instructionTitle">
+  <article class="instruction-dialog">
+    <header class="instruction-title">
+      <h2 id="instructionTitle">Тоглоом хэрхэн тоглох вэ?</h2>
+      <button class="close-instructions" id="closeInstructions" type="button" aria-label="Зааварыг хаах">×</button>
+    </header>
+    <div class="instruction-grid">
+      <section class="instruction-card">
+        <h3>1. Тоглоомын горим сонгох</h3>
+        <ol>
+          <li>“Тоглоом эхлүүлэх” товчийг дар.</li>
+          <li>Дараалал, шугаман, салаалсан эсвэл сорилын түвшинг сонго.</li>
+          <li>Шугаман түвшинд таван замын даалгаврыг нэг нэгээрээ гүйцэтгэ.</li>
+        </ol>
+      </section>
+      <section class="instruction-card">
+        <h3>2. Компьютероор удирдах</h3>
+        <ul>
+          <li>Алхмуудыг ↑, ↓ сум эсвэл чичирүүлэн зөв дараалалд оруул.</li>
+          <li>Урагшлах, эргэх, алга гаргах командуудыг товчоор нэм.</li>
+          <li>“Ажиллуулах” товчийг дарж роботойг одонд хүргэ.</li>
+        </ul>
+      </section>
+      <section class="instruction-card">
+        <h3>3. Камер асааж гараа таних</h3>
+        <ol>
+          <li>Тоглоомын баруун талын “Камер асаах” товчийг дар.</li>
+          <li>Browser камер ашиглах зөвшөөрлийг олго.</li>
+          <li>Гараа камерыг харсан байлга. Камерын хэсэгт гараа бүхэлдээ харагдах ёстой.</li>
+        </ol>
+      </section>
+      <section class="instruction-card">
+        <h3>4. Гарын дохиоор удирдах</h3>
+        <div class="gesture-list">
+          <div class="gesture-item"><span class="gesture-icon">✊</span><span>Гараа атгаад удирдлагыг идэвхжүүл</span></div>
+          <div class="gesture-item"><span class="gesture-icon">☝️</span><span>Хуруугаа дээшээ заа → урагш / алхам дээш</span></div>
+          <div class="gesture-item"><span class="gesture-icon">👉</span><span>Хуруугаа баруун заа → баруун эргэх</span></div>
+          <div class="gesture-item"><span class="gesture-icon">👈</span><span>Хуруугаа зүүн заа → зүүн эргэх</span></div>
+          <div class="gesture-item"><span class="gesture-icon">✋</span><span>Алгаа нээ → алгоритм ажиллуулах / шалгах</span></div>
+          <div class="gesture-item"><span class="gesture-icon">👌</span><span>Долоовор, эрхий хуруугаа чимх → сонгох</span></div>
+        </div>
+      </section>
+    </div>
+    <button class="instruction-start" id="instructionStart" type="button">Тоглоом эхлүүлэх</button>
+  </article>
+</div>
 <div class="gameApp" id="gameApp" hidden>
   <header class="topbar">
     <div class="brand">
@@ -1060,6 +1123,33 @@ document.querySelectorAll("[data-start-game]").forEach(button => {
 });
 document.querySelectorAll("[data-open-game]").forEach(button => {
   button.addEventListener("click", () => openGame(Number(button.dataset.openGame)));
+});
+const instructionOverlay = $("#instructionOverlay");
+const closeInstructionsButton = $("#closeInstructions");
+
+function openInstructions() {
+  instructionOverlay.hidden = false;
+  closeInstructionsButton.focus();
+}
+
+function closeInstructions() {
+  instructionOverlay.hidden = true;
+  document.querySelector("[data-open-guide]").focus();
+}
+
+document.querySelectorAll("[data-open-guide]").forEach(button => {
+  button.addEventListener("click", openInstructions);
+});
+closeInstructionsButton.addEventListener("click", closeInstructions);
+instructionOverlay.addEventListener("click", event => {
+  if (event.target === instructionOverlay) closeInstructions();
+});
+$("#instructionStart").addEventListener("click", () => {
+  instructionOverlay.hidden = true;
+  openGame(0);
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !instructionOverlay.hidden) closeInstructions();
 });
 $("#homeButton").addEventListener("click", () => {
   if (cameraRunning) stopCamera();
